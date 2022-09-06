@@ -1,0 +1,17 @@
+# This file contains all the output directories where the processed data is stored by the main running script
+
+#### DO NOT CHANGE THE VARIABLE NAMES ####
+
+plot_output_folder: "/Volumes/lexplore_hd/plots/"
+
+tchain_folder: "/Volumes/lexplore_hd/core_data/temperature-sensor-chain/"
+
+ctd_folder: "/Volumes/lexplore_hd/core_data/ctd-profiles/"
+
+pp_mooring_folder: "/Volumes/lexplore_hd/core_data/ppmooring/"
+
+thetis_folder: "/Volumes/lexplore_hd/core_data/thetis-vertical-profiler/"
+
+idronaut_folder: "/Volumes/lexplore_hd/core_data/idronaut-profiler/"
+
+scripts_folder: "/Volumes/lexplore_hd/scripts/"
