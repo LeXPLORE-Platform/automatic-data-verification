@@ -1,0 +1,15 @@
+name: lexplore
+channels:
+  - conda-forge
+dependencies:
+  - python>=3.6
+  - xarray
+  - netcdf4
+  - numpy
+  - matplotlib
+  - os
+  - datetime
+  - PyYAML
+  - jsonschema
+  - pip:
+    -  GitPython
