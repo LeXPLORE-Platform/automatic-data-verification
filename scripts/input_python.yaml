@@ -4,14 +4,16 @@
 
 plot_output_folder: "/Volumes/lexplore_hd/plots/"
 
-tchain_folder: "/Volumes/lexplore_hd/core_data/temperature-sensor-chain/"
+tchain_folder: "/Volumes/lexplore_hd/core_data/temperature-sensor-chain/data/Level2/"
 
-ctd_folder: "/Volumes/lexplore_hd/core_data/ctd-profiles/"
+ctd_folder: "/Volumes/lexplore_hd/core_data/ctd-profiles/data/Level2B/"
 
-pp_mooring_folder: "/Volumes/lexplore_hd/core_data/ppmooring/"
+pp_mooring_folder_par: "/Volumes/lexplore_hd/core_data/ppmooring/data/Level2/LexplorePPMooringPAR/"
 
-thetis_folder: "/Volumes/lexplore_hd/core_data/thetis-vertical-profiler/"
+pp_mooring_folder_do: "/Volumes/lexplore_hd/core_data/ppmooring/data/Level2/LexplorePPMooringDO/"
 
-idronaut_folder: "/Volumes/lexplore_hd/core_data/idronaut-profiler/"
+thetis_folder: "/Volumes/lexplore_hd/core_data/thetis-vertical-profiler/data/Level2/"
+
+idronaut_folder: "/Volumes/lexplore_hd/core_data/idronaut-profiler/data/Level2/"
 
 scripts_folder: "/Volumes/lexplore_hd/scripts/"
