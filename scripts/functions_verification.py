@@ -1,31 +1,27 @@
 #!/usr/bin/env python
 # coding: utf-8
 
-# In[ ]:
 
+# these are the functions used for the data verification script for lexplore data
 
 import numpy as np
-import pandas as pd
 import xarray as xr
 import netCDF4
 import os
 import datetime
 import matplotlib.pyplot as plt 
 from matplotlib import cm
-from scipy import stats
-import shutil
-import xskillscore as xs
 import shutil
 from datetime import datetime, timedelta
 import glob
 import datetime as dt
-import seaborn as sns
 from os import path
 import fsspec
+import json
+import sys
+import yaml
 
 
-
-# In[ ]:
 
 
 #def clean_thetis(thetis_folder,new_folder):
@@ -47,13 +43,13 @@ import fsspec
 #        os.remove(new_folder+"L2_20191202_20191212.nc")
 #    return print("Corrupt Thetis files removed")
 
-def clean_thetis(thetis_folder):
-    if path.exists(thetis_folder+"L2_THETIS_GRID_20220609_20220619.nc"):
-        os.remove(thetis_folder+"L2_THETIS_GRID_20220609_20220619.nc")
-
-    if path.exists(thetis_folder+"L2_THETIS_GRID_20191202_20191212.nc"):
-        os.remove(thetis_folder+"L2_THETIS_GRID_20191202_20191212.nc")
-    return print("Corrupt Thetis files removed")
+#def clean_thetis(thetis_folder):
+#    if path.exists(os.path.join(thetis_folder,"L2_THETIS_GRID_20220609_20220619.nc")):
+#        os.remove(thetis_folder+"L2_THETIS_GRID_20220609_20220619.nc")
+#
+#    if path.exists(thetis_folder+"L2_THETIS_GRID_20191202_20191212.nc"):
+#        os.remove(thetis_folder+"L2_THETIS_GRID_20191202_20191212.nc")
+#    return print("Corrupt Thetis files removed")
 
 
 #def clean_pp(thetis_folder,new_folder):
@@ -76,7 +72,7 @@ def get_night(infile):
     output=xr.merge([morning,evening])
     return output
 
-# In[ ]:
+
 
 
 def time_filter_files(start, end, files):
@@ -95,7 +91,7 @@ def time_filter_files(start, end, files):
 
 
 
-# In[ ]:
+
 
 
 def pres2depth(pressure):
@@ -103,11 +99,12 @@ def pres2depth(pressure):
     return depth # for freshwater
 
 
-# In[ ]:
+
 
 
 def read_in_multiple_files(startyear,endyear,folder,pr=True):
     nyears=endyear-startyear+1
+    folder_content=os.listdir(folder)
 
     start = datetime(startyear, 1, 1)
     end = datetime(endyear, 12, 31)
@@ -127,7 +124,12 @@ def read_in_multiple_files(startyear,endyear,folder,pr=True):
         end = datetime(i, 12, 31)
         list_of_starts.append(start)
         list_of_ends.append(end)
-    files_unsorted = rm_point(os.listdir(folder))
+    
+    if path.exists(os.path.join(folder,"L2_THETIS_GRID_20220609_20220619.nc")):
+        folder_content.remove("L2_THETIS_GRID_20220609_20220619.nc")
+    if path.exists(os.path.join(folder,"L2_THETIS_GRID_20191202_20191212.nc")):
+        folder_content.remove("L2_THETIS_GRID_20191202_20191212.nc")
+    files_unsorted = rm_point(folder_content)
     for i in range(len(list_of_starts)):
         year = str(list_of_starts[i].year)
         name = "files_sorted_"
@@ -156,18 +158,16 @@ def read_in_multiple_files(startyear,endyear,folder,pr=True):
     if pr==True:
         print("amount of total time steps available: "+str(len(instrument_all.time.values)))
     return instrument_all
-#print("Total amount of time steps available for Thetis: "+str(len(thetis_all.time.values)))
 
 
-# In[ ]:
 
 
 def nofeb(file):
-    nofeb=file.sel(time=~((thetis.time.dt.month == 2) & (thetis.time.dt.day == 29)))
+    nofeb=file.sel(time=~((file.time.dt.month == 2) & (file.time.dt.day == 29)))
     return nofeb
 
 
-# In[ ]:
+
 
 
 def rm_point(files):
@@ -178,7 +178,7 @@ def rm_point(files):
     return f
 
 
-# In[ ]:
+
 
 
 def get_time(file):
@@ -207,7 +207,7 @@ def get_time(file):
     return day_in_year,date_index,hour
 
 
-# In[ ]:
+
 
 
 def rm_time_duplicates(file):
@@ -252,9 +252,9 @@ def ver_plotting_pp(dataset1,dataset2,var1,output_folder,cc="depth"):
         cbar=plt.colorbar(ticks=[0, 1], label=color_code)
     else:
         fig = plt.figure(figsize=(13, 7))
-        plt.scatter(dataset1[var1].sel(depth=-5.0, method='nearest'),dataset2["5.0m"],label="5m")
-        plt.scatter(dataset1[var1].sel(depth=-10.0, method='nearest'),dataset2["10.0m"],label="10m")
-        plt.scatter(dataset1[var1].sel(depth=-30.0, method='nearest'),dataset2["30.0m"],label="30m")
+        plt.scatter(dataset1[var1].sel(depth=-5.0, method='nearest'),dataset2["5.0m"],label="5m",alpha=0.5)
+        plt.scatter(dataset1[var1].sel(depth=-10.0, method='nearest'),dataset2["10.0m"],label="10m",alpha=0.5)
+        plt.scatter(dataset1[var1].sel(depth=-30.0, method='nearest'),dataset2["30.0m"],label="30m",alpha=0.5)
 
         title=dataset1.source+" vs "+dataset2.source+" "+ dataset1[var1].long_name+" 5, 10, 30m"
         color_code=cc
@@ -268,9 +268,9 @@ def ver_plotting_pp(dataset1,dataset2,var1,output_folder,cc="depth"):
         cbar.ax.set_yticklabels([min(date_index),max(date_index)]) 
     xpoints=ypoints=plt.xlim()
     plt.plot(xpoints,ypoints,color="k",lw=3,scalex=False,scaley=False,alpha=0.2)
-    plt.show()
-    fig.savefig(output_folder+title+"_"+color_code+".pdf")
-    return plt.show()
+    fig.savefig(os.path.join(output_folder,title+" "+color_code+".pdf"))
+    plt.close('all')
+    return print("Figure saved: "+title+" "+color_code+".pdf")
 
 
 def ver_plotting(dataset1,dataset2,var1,var2,output_folder,cc="depth"):
@@ -311,9 +311,9 @@ def ver_plotting(dataset1,dataset2,var1,var2,output_folder,cc="depth"):
         cbar.ax.set_yticklabels([min(z),max(z)])
     xpoints=ypoints=plt.xlim()
     plt.plot(xpoints,ypoints,color="k",lw=3,scalex=False,scaley=False,alpha=0.2)
-    plt.show()
-    fig.savefig(output_folder+title+"_"+color_code+".pdf")
-    return plt.show()
+    fig.savefig(os.path.join(output_folder,title+" "+color_code+".pdf"))
+    plt.close('all')
+    return print("Figure saved: "+title+" "+color_code+".pdf")
 
 
 def ver_plotting_tchain(dataset1,dataset2,var1,output_folder,cc="depth"):
@@ -354,9 +354,9 @@ def ver_plotting_tchain(dataset1,dataset2,var1,output_folder,cc="depth"):
         cbar.ax.set_yticklabels([min(z),max(z)])
     xpoints=ypoints=plt.xlim()
     plt.plot(xpoints,ypoints,color="k",lw=3,scalex=False,scaley=False,alpha=0.2)
-    plt.show()
-    fig.savefig(output_folder+title+"_"+color_code+".pdf")
-    return plt.show()
+    fig.savefig(os.path.join(output_folder,title+" "+color_code+".pdf"))
+    plt.close('all')
+    return print("Figure saved: "+title+" "+color_code+".pdf")
 
 def plot_clim(dataset,var,output_folder,cmap="inferno",res="monthly"):
     if res=="daily":
@@ -374,8 +374,9 @@ def plot_clim(dataset,var,output_folder,cmap="inferno",res="monthly"):
         title=dataset.source+" "+res+" "+ dataset[var].long_name+" Climatology"
     tplot.colorbar.set_label(label, size=10) 
     plt.title(title)
-    fig.savefig(output_folder+title+".pdf")
-    return plt.show() 
+    fig.savefig(os.path.join(output_folder,title+".pdf"))
+    plt.close('all')
+    return print("Figure saved: "+title+".pdf") 
 
 def plot_samples(dataset,var,output_folder,cmap="viridis",res="monthly"):
     if res=="daily":
@@ -386,7 +387,7 @@ def plot_samples(dataset,var,output_folder,cmap="viridis",res="monthly"):
         dataset_amount=dataset.resample(time='1Y').count()
     fig = plt.figure(figsize=(13, 7))
     if var=="tchain":
-        tplot=dataset_amount.transpose().plot.pcolormesh(levels = 17, cmap=plt.cm.get_cmap(cmap, 21))
+        tplot=dataset_amount.plot.pcolormesh(levels = 17, cmap=plt.cm.get_cmap(cmap, 21))
         label="amount of "+res+" observations"
         title=dataset.source+" "+res+" "+ dataset.long_name+" sample size"
     else:
@@ -395,8 +396,9 @@ def plot_samples(dataset,var,output_folder,cmap="viridis",res="monthly"):
         title=dataset.source+" "+res+" "+ dataset[var].long_name+" sample size"
     tplot.colorbar.set_label(label, size=10) 
     plt.title(title)
-    fig.savefig(output_folder+title+".pdf")
-    return plt.show() 
+    fig.savefig(os.path.join(output_folder,title+".pdf"))
+    plt.close('all')
+    return print("Figure saved: "+title+".pdf")
 
 def clean_idronaut(dataset,dates2exclude):
     excl=[]
@@ -404,4 +406,26 @@ def clean_idronaut(dataset,dates2exclude):
         timeslice=slice(dates2exclude["start"][i], dates2exclude["end"][i])
         excl=dataset.sel(time=timeslice).time.values
         dataset=dataset.drop_sel(time=excl)
+    return dataset
+
+def log(str, indent=0, start=False):
+    if start:
+        out = "\n" + str + "\n"
+        with open("log.txt", "w") as file:
+            file.write(out + "\n")
+    else:
+        out = datetime.now().strftime("%H:%M:%S.%f") + (" " * 3 * (indent + 1)) + str
+        with open("log.txt", "a") as file:
+            file.write(out + "\n")
+    print(out)
+    
+def clean_pp(dataset,var="do"):
+    if var=="do":
+        dataset["5.0m"]=dataset["5.0m"].where(dataset["5.0m"].values<100)
+        dataset["10.0m"]=dataset["10.0m"].where(dataset["10.0m"].values<100)
+        dataset["30.0m"]=dataset["30.0m"].where(dataset["30.0m"].values<100)
+    if var=="par":
+        dataset["5.0m"]=dataset["5.0m"].where(dataset["5.0m"].values<1250)
+        dataset["10.0m"]=dataset["10.0m"].where(dataset["10.0m"].values<600)
+        dataset["30.0m"]=dataset["30.0m"].where(dataset["30.0m"].values<100)
     return dataset
