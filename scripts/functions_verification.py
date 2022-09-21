@@ -73,24 +73,42 @@ def get_night(infile):
     return output
 
 
+def obs_per_hour(infile):
+    obs_amount=[]
+    for i in range(24):
+        amountsobs=len(infile.where(infile['time.hour'] ==i, drop=True).time.values)
+        obs_amount.append(amountsobs)
+        print("Amount of obs for time "+str(i)+": "+str(amountsobs))
+    return print("These are the times sampled for "+infile.source)
 
 
 def time_filter_files(start, end, files):
-    f = []
-    for file in files:
-        split_length=len(file.split("_"))
-        remove = False
-        dt = datetime.strptime(file.split("_")[split_length-2], '%Y%m%d')
-        if start and dt < start:
-            remove = True
-        if end and dt > end:
-            remove = True
-        if not remove:
-            f.append(file)
+    if files[0].startswith("L1"):
+        f = []
+        for file in files:
+            splitnc=file.split(".nc")
+            split_length=len(splitnc[0].split("_"))
+            remove = False
+            dt = datetime.strptime(splitnc[0].split("_")[split_length-1], '%Y%m%d')
+            if start and dt < start:
+                remove = True
+            if end and dt > end:
+                remove = True
+            if not remove:
+                f.append(file)
+    else:
+        f = []
+        for file in files:
+            split_length=len(file.split("_"))
+            remove = False
+            dt = datetime.strptime(file.split("_")[split_length-2], '%Y%m%d')
+            if start and dt < start:
+                remove = True
+            if end and dt > end:
+                remove = True
+            if not remove:
+                f.append(file)
     return f
-
-
-
 
 
 
@@ -282,6 +300,8 @@ def ver_plotting(dataset1,dataset2,var1,var2,output_folder,cc="depth"):
     colors_day=plt.cm.viridis(day_scaled)
     date_scaled=(np.array(date_index)-min(date_index))/np.ptp(date_index)
     colors_date=plt.cm.viridis(date_scaled)
+    hour_scaled=(np.array(hour)-min(hour))/np.ptp(hour)
+    colors_hour=plt.cm.viridis(hour_scaled)
     
     if cc=="date":
         amount_dates=len(date_index)
@@ -292,11 +312,20 @@ def ver_plotting(dataset1,dataset2,var1,var2,output_folder,cc="depth"):
         plt.title(title)
         color_code=cc
         cbar=plt.colorbar(ticks=[0, 1], label=color_code)
-    else:
+    if cc=="depth":
         amount_depth=len(z)
         fig = plt.figure(figsize=(13, 7))
         for i in range(amount_depth):
             plt.scatter(dataset1[var1][i,:],dataset2[var2][i,:],color=colors[i],alpha=0.5, label=z[i])
+        title=dataset1.source+" vs "+dataset2.source+" "+ dataset1[var1].long_name
+        plt.title(title)
+        color_code=cc
+        cbar=plt.colorbar(ticks=[0, 1], label=color_code)
+    if cc=="hour":
+        amount_depth=len(hour)
+        fig = plt.figure(figsize=(13, 7))
+        for i in range(amount_depth):
+            plt.scatter(dataset1[var1][:,i],dataset2[var2][:,i],color=colors_hour[i],alpha=0.5, label=hour[i])
         title=dataset1.source+" vs "+dataset2.source+" "+ dataset1[var1].long_name
         plt.title(title)
         color_code=cc
@@ -307,8 +336,10 @@ def ver_plotting(dataset1,dataset2,var1,var2,output_folder,cc="depth"):
     #plt.legend()
     if cc=="date":
         cbar.ax.set_yticklabels([min(date_index),max(date_index)]) 
-    else:
+    if cc=="depth":
         cbar.ax.set_yticklabels([min(z),max(z)])
+    if cc=="hour":
+        cbar.ax.set_yticklabels([min(hour),max(hour)]) 
     xpoints=ypoints=plt.xlim()
     plt.plot(xpoints,ypoints,color="k",lw=3,scalex=False,scaley=False,alpha=0.2)
     fig.savefig(os.path.join(output_folder,title+" "+color_code+".pdf"))
@@ -420,12 +451,16 @@ def log(str, indent=0, start=False):
     print(out)
     
 def clean_pp(dataset,var="do"):
+    levels=["5.0m","10.0m","30.0m"]
+    dataset=dataset[levels]
     if var=="do":
         dataset["5.0m"]=dataset["5.0m"].where(dataset["5.0m"].values<100)
         dataset["10.0m"]=dataset["10.0m"].where(dataset["10.0m"].values<100)
         dataset["30.0m"]=dataset["30.0m"].where(dataset["30.0m"].values<100)
+        dataset=dataset[levels]
     if var=="par":
         dataset["5.0m"]=dataset["5.0m"].where(dataset["5.0m"].values<1250)
         dataset["10.0m"]=dataset["10.0m"].where(dataset["10.0m"].values<600)
         dataset["30.0m"]=dataset["30.0m"].where(dataset["30.0m"].values<100)
+        
     return dataset
