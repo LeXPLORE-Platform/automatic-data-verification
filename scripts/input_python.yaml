@@ -2,18 +2,18 @@
 
 #### DO NOT CHANGE THE VARIABLE NAMES ####
 
-plot_output_folder: "/Volumes/lexplore_hd/plots/"
+plot_output_folder: "C:/Users/Seatronic 1147/Documents/Data_Lexplore/git/automatic-data-verification/plots/"
 
-tchain_folder: "/Volumes/lexplore_hd/core_data/temperature-sensor-chain/data/Level2/"
+tchain_folder: "C:/Users/Seatronic 1147/Documents/Data_Lexplore/git/temperature-sensor-chain/data/Level2/"
 
-ctd_folder: "/Volumes/lexplore_hd/core_data/ctd-profiles/data/Level2B/"
+ctd_folder: "C:/Users/Seatronic 1147/Documents/Data_Lexplore/git/ctd-profiles/data/Level2B/"
 
-pp_mooring_folder_par: "/Volumes/lexplore_hd/core_data/ppmooring/data/Level2/LexplorePPMooringPAR/"
+pp_mooring_folder_par: "C:/Users/Seatronic 1147/Documents/Data_Lexplore/git/ppmooring/data/Level2/LexplorePPMooringPAR/"
 
-pp_mooring_folder_do: "/Volumes/lexplore_hd/core_data/ppmooring/data/Level2/LexplorePPMooringDO/"
+pp_mooring_folder_do: "C:/Users/Seatronic 1147/Documents/Data_Lexplore/git/ppmooring/data/Level2/LexplorePPMooringDO/"
 
-thetis_folder: "/Volumes/lexplore_hd/core_data/thetis-vertical-profiler/data/Level2/"
+thetis_folder: "C:/Users/Seatronic 1147/Documents/Data_Lexplore/git/thetis-profiler/data/Level2/"
 
-idronaut_folder: "/Volumes/lexplore_hd/core_data/idronaut-profiler/data/Level2/"
+idronaut_folder: "C:/Users/Seatronic 1147/Documents/Data_Lexplore/git/idronaut-profiler/data/Level2/"
 
-scripts_folder: "/Volumes/lexplore_hd/scripts/"
+scripts_folder: "C:/Users/Seatronic 1147/Documents/Data_Lexplore/git/automatic-data-verification/scripts/"
