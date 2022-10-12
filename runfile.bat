@@ -1,16 +1,15 @@
 @echo off
 setlocal enabledelayedexpansion
 
-:: call folder locations
-call "/Volumes/lexplore_hd/scripts/input_batch.bat"
+cd "C:\Users\Seatronic 1147\Documents\Data_Lexplore\git\automatic-data-verification"
 
+:: call folder locations
+call "scripts/input_batch.bat"
 
 :: execute script
 %pythonenv% %script% 
 
-
 :: push new plots
-cd  plot_output_folder
 git add --all
 git commit -m "Auto Upload"
 git push
