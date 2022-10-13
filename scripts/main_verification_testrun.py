@@ -152,20 +152,20 @@ idronaut_all=idronaut_all.rename({'Press': 'depth'})
 
 #rename variables
 log("rename variables")
-idronaut_all=idronaut_all.rename({'Chl': 'chla','Sal': 'sal','Temp': 'temp','Cond': 'cond'})
-ctd_all=ctd_all.rename({'Chl_A': 'chla','SALIN': 'sal','Temp': 'temp','Cond': 'cond','DO_mg': 'do'})
+idronaut_all=idronaut_all.rename({'Chl': 'chla','Sal': 'sal','Temp': 'temp','Cond': 'cond','O2pc_2': 'dosat','O2ppm_2': 'do'})
+ctd_all=ctd_all.rename({'Chl_A': 'chla','SALIN': 'sal','Temp': 'temp','Cond': 'cond','DO_mg': 'do','sat': 'dosat'})
 
 
 # In[ ]:
 
 
 # create plotting dictionaries
-idronaut_thetis_dict=["chla","temp","sal","cond"]
-idronaut_ctd_dict=["chla","temp","pH"]
-thetis_ctd_dict=["chla","temp","sal","cond","do"]
-thetis_dict=["chla","temp","sal","cond","do","par"]
-idronaut_dict=["chla","temp","sal","cond","pH"]
-ctd_dict=["chla","temp","sal","cond","pH","do"]
+idronaut_thetis_dict=["chla","temp","sal","cond","dosat","do"]
+idronaut_ctd_dict=["chla","temp","pH","dosat","do"]
+thetis_ctd_dict=["chla","temp","sal","cond","do","dosat"]
+thetis_dict=["chla","temp","sal","cond","do","par","dosat"]
+idronaut_dict=["chla","temp","sal","cond","pH","dosat","do"]
+ctd_dict=["chla","temp","sal","cond","pH","do","dosat"]
 cc_dict=["depth","date"]
 
 
