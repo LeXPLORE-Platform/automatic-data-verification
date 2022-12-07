@@ -6,5 +6,5 @@
 SET pythonenv="C:\Users\Seatronic 1147\Documents\Data_Lexplore\git\venv39\Scripts\python"
 
 :: Python script
-SET script="scripts\main_verification_testrun.py"
+SET script="scripts\main_verification.py"
 
